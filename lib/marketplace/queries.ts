@@ -31,7 +31,6 @@ export type PublicListing = {
   priceKes: number;
   condition: string;
   status: "available" | "reserved";
-  approximateArea: string | null;
   publishedAt: string | null;
   categoryName: string;
   categorySlug: string;
@@ -57,7 +56,6 @@ type RawListing = {
   price_kes: number | string;
   condition: string;
   status: "available" | "reserved";
-  approximate_area: string | null;
   published_at: string | null;
   category: RawRelation<{ name: string; slug: string }>;
   county: RawRelation<{ name: string }>;
@@ -75,7 +73,6 @@ const PUBLIC_LISTING_SELECT = `
   price_kes,
   condition,
   status,
-  approximate_area,
   published_at,
   category:categories!listings_category_id_fkey(name, slug),
   county:counties!listings_item_county_id_fkey(name),
@@ -139,7 +136,7 @@ async function attachSignedImageUrls(
   if (paths.length > 0) {
     const { data } = await supabase.storage
       .from("listing-images")
-      .createSignedUrls(paths, 60 * 60);
+      .createSignedUrls(paths, 15 * 60);
 
     for (const item of data ?? []) {
       if (item.path && item.signedUrl) {
@@ -168,7 +165,6 @@ async function attachSignedImageUrls(
       priceKes: Number(row.price_kes),
       condition: row.condition,
       status: row.status,
-      approximateArea: row.approximate_area,
       publishedAt: row.published_at,
       categoryName: category?.name ?? "Marketplace item",
       categorySlug: category?.slug ?? "",
