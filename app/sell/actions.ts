@@ -213,7 +213,7 @@ export async function saveDraftImageOrder(
         !parts[0] ||
         parts[1] !== listingId ||
         !parts[2] ||
-        !/^[a-z0-9-]+\\.(jpg|png|webp)$/i.test(parts[2])
+        !/^[a-z0-9-]+\.(jpg|png|webp)$/i.test(parts[2])
       );
     })
   ) {
