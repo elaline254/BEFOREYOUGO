@@ -40,12 +40,20 @@ async function getCurrentUserId(
 }
 
 function validateListingInput(input: ListingDraftInput) {
-  const title = input.title.trim();
-  const description = input.description.trim();
-  const priceKes = Number(input.priceKes);
+  if (!input || typeof input !== "object") {
+    return { error: "Enter the item details before saving." };
+  }
+
+  const title = typeof input.title === "string" ? input.title.trim() : "";
+  const description =
+    typeof input.description === "string" ? input.description.trim() : "";
+  const rawPrice =
+    typeof input.priceKes === "string" ? input.priceKes.trim() : input.priceKes;
+  const priceKes = Number(rawPrice);
   const categoryId = Number(input.categoryId);
   const countyId = Number(input.countyId);
-  const localityId = input.localityId?.trim() || null;
+  const localityId =
+    typeof input.localityId === "string" ? input.localityId.trim() || null : null;
 
   if (title.length < 4 || title.length > 100) {
     return { error: "The title must be between 4 and 100 characters." };
@@ -53,8 +61,12 @@ function validateListingInput(input: ListingDraftInput) {
   if (description.length < 10 || description.length > 3000) {
     return { error: "The description must be between 10 and 3,000 characters." };
   }
-  if (!Number.isFinite(priceKes) || priceKes < 0) {
-    return { error: "Enter a valid price of zero or more Kenyan shillings." };
+  if (
+    rawPrice === "" ||
+    !Number.isSafeInteger(priceKes) ||
+    priceKes < 0
+  ) {
+    return { error: "Enter a whole-number price of zero or more Kenyan shillings." };
   }
   if (!Number.isInteger(categoryId) || categoryId <= 0) {
     return { error: "Choose a valid category." };
@@ -65,10 +77,17 @@ function validateListingInput(input: ListingDraftInput) {
   if (!VALID_CONDITIONS.has(input.condition)) {
     return { error: "Choose a valid item condition." };
   }
+  if (input.localityId != null && typeof input.localityId !== "string") {
+    return { error: "Choose a valid town or locality." };
+  }
   if (localityId && !UUID_PATTERN.test(localityId)) {
     return { error: "Choose a valid town or locality." };
   }
-  if (input.listingId && !UUID_PATTERN.test(input.listingId)) {
+  if (
+    input.listingId != null &&
+    input.listingId !== "" &&
+    (typeof input.listingId !== "string" || !UUID_PATTERN.test(input.listingId))
+  ) {
     return { error: "This draft could not be identified. Return to your listings and try again." };
   }
 
@@ -194,8 +213,7 @@ export async function saveDraftImageOrder(
         !parts[0] ||
         parts[1] !== listingId ||
         !parts[2] ||
-        parts[2] === "." ||
-        parts[2] === ".."
+        !/^[a-z0-9-]+\\.(jpg|png|webp)$/i.test(parts[2])
       );
     })
   ) {
@@ -321,6 +339,9 @@ export async function changeSellerListingStatus(
 ): Promise<SellerActionResult> {
   if (!UUID_PATTERN.test(listingId)) {
     return { ok: false, error: "This listing could not be identified." };
+  }
+  if (!["available", "reserved", "sold", "archived"].includes(status)) {
+    return { ok: false, error: "That status change is not supported." };
   }
 
   const supabase = await createSupabaseServerClient();
