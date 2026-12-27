@@ -96,7 +96,9 @@ export function ListingEditor({
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
 
-  photosRef.current = photos;
+  useEffect(() => {
+    photosRef.current = photos;
+  }, [photos]);
 
   useEffect(() => {
     return () => {
@@ -436,7 +438,7 @@ export function ListingEditor({
                 <option key={locality.id} value={locality.id}>{locality.name}</option>
               ))}
             </select>
-            <small>Only your item's county and selected town are shown publicly. Do not enter an exact pickup address.</small>
+            <small>Only your item&apos;s county and selected town are shown publicly. Do not enter an exact pickup address.</small>
           </label>
 
           <label className="sell-field sell-field-full" htmlFor="listing-description">
