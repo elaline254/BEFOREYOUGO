@@ -365,6 +365,44 @@ export async function changeSellerListingStatus(
   return { ok: true, listingId };
 }
 
+
+export async function restoreArchivedListing(
+  listingId: string
+): Promise<SellerActionResult> {
+  if (!UUID_PATTERN.test(listingId)) {
+    return { ok: false, error: "This listing could not be identified." };
+  }
+
+  const supabase = await createSupabaseServerClient();
+  const userId = await getCurrentUserId(supabase);
+  if (!userId) {
+    return { ok: false, error: "Your session has expired. Sign in again." };
+  }
+
+  const { data, error } = await supabase
+    .from("listings")
+    .update({
+      status: "draft",
+      published_at: null,
+      expires_at: null,
+      updated_at: new Date().toISOString(),
+    })
+    .eq("id", listingId)
+    .eq("seller_id", userId)
+    .eq("status", "archived")
+    .select("id")
+    .maybeSingle();
+
+  if (error || !data) {
+    return {
+      ok: false,
+      error: "We couldn't restore this archived item to your drafts. Refresh and try again.",
+    };
+  }
+
+  return { ok: true, listingId: data.id };
+}
+
 export async function reconfirmSellerListing(
   listingId: string
 ): Promise<SellerActionResult> {
