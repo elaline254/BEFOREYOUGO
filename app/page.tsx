@@ -193,7 +193,7 @@ export default async function HomePage() {
               <span className="how-number">02</span>
               <h3>Check the details</h3>
               <p>
-                Review the item's condition and general location before
+                Review the item&apos;s condition and general location before
                 arranging a collection.
               </p>
             </article>
