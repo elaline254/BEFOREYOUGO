@@ -196,8 +196,8 @@ export function ListingEditor({
       setError("The description must be between 10 and 3,000 characters.");
       return;
     }
-    if (priceKes.trim() === "" || !Number.isFinite(numericPrice) || numericPrice < 0) {
-      setError("Enter a valid price of zero or more Kenyan shillings.");
+    if (priceKes.trim() === "" || !Number.isSafeInteger(numericPrice) || numericPrice < 0) {
+      setError("Enter a whole-number price of zero or more Kenyan shillings.");
       return;
     }
     if (!categories.some((category) => category.id === numericCategory)) {
