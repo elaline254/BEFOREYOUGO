@@ -5,9 +5,9 @@ Build in small, verifiable vertical slices. Avoid implementing speculative featu
 ## Phase 0 — foundation
 - [x] Confirm repository and connected Supabase project
 - [x] Record current live schema and security baseline
-- [ ] Install dependencies and verify typecheck/build
-- [ ] Add Supabase environment configuration and server/client helpers
-- [ ] Add a repeatable local setup guide
+- [x] Install dependencies and verify typecheck/build
+- [x] Add Supabase environment configuration and server/client helpers
+- [x] Add a repeatable local setup guide
 
 ## Phase 1 — browse
 - [ ] Fetch active listings for guests
@@ -16,7 +16,7 @@ Build in small, verifiable vertical slices. Avoid implementing speculative featu
 - [ ] Empty, loading and error states
 
 ## Phase 2 — seller
-- [ ] Authentication and profile onboarding
+- [x] Implement email magic-link authentication, profile creation, account display and sign-out (end-to-end email test pending)
 - [ ] Create/edit draft listing
 - [ ] Upload and reorder listing photos
 - [ ] Publish and manage seller listings
