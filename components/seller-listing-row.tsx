@@ -7,7 +7,7 @@ import {
   getClientTimeSnapshot,
   getServerTimeSnapshot,
   subscribeToClientClock,
-} from "@/lib/time/client-clock";
+} from "@/lib/client-clock";
 
 type ListingStatus =
   | "draft"
