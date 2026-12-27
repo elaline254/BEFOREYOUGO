@@ -31,7 +31,7 @@ The live schema has migrations recorded through `standardize_muranga_county_name
 
 The Next.js server-side marketplace query embeds the listing's category, item county, optional locality, public seller display name and image metadata through the existing foreign keys.
 
-The image bucket remains private. The server creates one-hour signed URLs for images belonging to listings the current caller is allowed to read; it does not make the bucket public or return exact pickup coordinates.
+The image bucket remains private. The server creates 15-minute signed URLs for images belonging to listings the current caller is allowed to read; it does not make the bucket public or return exact pickup coordinates.
 
 At the time of the browsing implementation, the live project had six active categories, all 47 counties, no locality records and no published listings. Therefore the correct initial UI is a genuine empty state, not invented sample inventory. County and category filters are database-backed; locality options will appear as locality records are added.
 
