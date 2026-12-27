@@ -49,11 +49,7 @@ export default async function ListingDetailPage({
     notFound();
   }
 
-  const location = [
-    listing.localityName,
-    listing.approximateArea,
-    listing.countyName,
-  ]
+  const location = [listing.localityName, listing.countyName]
     .filter(Boolean)
     .join(" · ");
 
