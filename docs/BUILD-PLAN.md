@@ -10,10 +10,10 @@ Build in small, verifiable vertical slices. Avoid implementing speculative featu
 - [x] Add a repeatable local setup guide
 
 ## Phase 1 — browse
-- [ ] Fetch active listings for guests
-- [ ] Listing cards and listing detail page
-- [ ] County, locality and category filters
-- [ ] Empty, loading and error states
+- [x] Fetch unexpired available/reserved listings for guests (implementation complete; local build verification pending)
+- [x] Live listing cards and public listing detail page
+- [x] County, locality and category filters (locality options populate as locality records are added)
+- [ ] Add explicit loading states and complete mobile/browser acceptance testing
 
 ## Phase 2 — seller
 - [x] Implement email magic-link authentication, profile creation, account display and sign-out (end-to-end email test pending)
