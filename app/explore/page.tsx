@@ -30,6 +30,7 @@ export default async function ExplorePage({
   const params = await searchParams;
   const queryValue = firstValue(params.q).trim().slice(0, 80);
   const countyValue = firstValue(params.county);
+  const localityValue = firstValue(params.locality);
   const categorySlug = firstValue(params.category);
   const page = parsePage(firstValue(params.page));
 
@@ -40,31 +41,46 @@ export default async function ExplorePage({
   const selectedCounty = filters.counties.find(
     (county) => county.id === selectedCountyId
   );
+  const selectedLocality = filters.localities.find(
+    (locality) =>
+      locality.id === localityValue &&
+      (!selectedCounty || locality.county_id === selectedCounty.id)
+  );
   const selectedCategory = filters.categories.find(
     (category) => category.slug === categorySlug
   );
 
   const categoryIsInvalid = Boolean(categorySlug && !selectedCategory);
-  const results = categoryIsInvalid
-    ? { listings: [], hasNextPage: false, unavailable: false }
-    : await getPublicListings(supabase, {
-        query: queryValue,
-        countyId: selectedCounty ? selectedCounty.id : undefined,
-        categoryId: selectedCategory?.id,
-        page,
-        pageSize: 12,
-      });
+  const localityIsInvalid = Boolean(localityValue && !selectedLocality);
+  const results =
+    categoryIsInvalid || localityIsInvalid
+      ? { listings: [], hasNextPage: false, unavailable: false }
+      : await getPublicListings(supabase, {
+          query: queryValue,
+          countyId: selectedCounty?.id,
+          localityId: selectedLocality?.id,
+          categoryId: selectedCategory?.id,
+          page,
+          pageSize: 12,
+        });
 
   function pageHref(targetPage: number): string {
     const search = new URLSearchParams();
     if (queryValue) search.set("q", queryValue);
     if (selectedCounty) search.set("county", String(selectedCounty.id));
+    if (selectedLocality) search.set("locality", selectedLocality.id);
     if (categorySlug) search.set("category", categorySlug);
     search.set("page", String(targetPage));
     return `/explore?${search.toString()}`;
   }
 
-  const hasFilters = Boolean(queryValue || selectedCounty || categorySlug);
+  const hasFilters = Boolean(
+    queryValue || selectedCounty || selectedLocality || categorySlug
+  );
+  const localitiesForCounty = filters.localities.filter(
+    (locality) =>
+      !selectedCounty || locality.county_id === selectedCounty.id
+  );
 
   return (
     <main className="container">
@@ -76,8 +92,8 @@ export default async function ExplorePage({
         <h1>Explore the marketplace</h1>
         <p>
           Browse published items, search by title and narrow the results by
-          category or the county where the item is located. You do not need to
-          share your device location.
+          category, county or town. You do not need to share your device
+          location.
         </p>
       </section>
 
@@ -115,6 +131,18 @@ export default async function ExplorePage({
             </option>
           ))}
         </select>
+        <select
+          name="locality"
+          defaultValue={selectedLocality?.id ?? ""}
+          aria-label="Filter by town or locality"
+        >
+          <option value="">All towns / localities</option>
+          {localitiesForCounty.map((locality) => (
+            <option key={locality.id} value={locality.id}>
+              {locality.name}
+            </option>
+          ))}
+        </select>
         <button className="button button-primary" type="submit">
           Apply filters
         </button>
@@ -125,10 +153,10 @@ export default async function ExplorePage({
           <h2>Marketplace data could not be loaded</h2>
           <p>Please refresh the page in a moment.</p>
         </div>
-      ) : categoryIsInvalid ? (
+      ) : categoryIsInvalid || localityIsInvalid ? (
         <div className="empty-state" style={{ marginBottom: 75 }}>
-          <h2>Category not found</h2>
-          <p>Choose one of the available categories to continue browsing.</p>
+          <h2>That filter is no longer available</h2>
+          <p>Choose a current category, county or locality to continue.</p>
           <Link className="button button-secondary" href="/explore">
             Clear filters
           </Link>
@@ -139,6 +167,7 @@ export default async function ExplorePage({
             <p>
               {hasFilters ? "Matching published items" : "Published items"}
               {selectedCounty ? ` in ${selectedCounty.name}` : ""}
+              {selectedLocality ? ` · ${selectedLocality.name}` : ""}
             </p>
             <span>Page {page}</span>
           </div>
@@ -174,7 +203,9 @@ export default async function ExplorePage({
       ) : (
         <div className="empty-state" style={{ marginBottom: 75 }}>
           <h2>
-            {hasFilters ? "No listings match those filters" : "No published listings yet"}
+            {hasFilters
+              ? "No listings match those filters"
+              : "No published listings yet"}
           </h2>
           <p>
             {hasFilters
