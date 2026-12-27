@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import type { ChangeEvent } from "react";
 import { useRouter } from "next/navigation";
 import {
   publishDraftListing,
@@ -127,7 +128,7 @@ export function ListingEditor({
     originalPaths.length !== currentExistingPaths.length ||
     originalPaths.some((path, index) => path !== currentExistingPaths[index]);
 
-  function handleAddPhotos(event: React.ChangeEvent<HTMLInputElement>) {
+  function handleAddPhotos(event: ChangeEvent<HTMLInputElement>) {
     const incoming = Array.from(event.currentTarget.files ?? []);
     event.currentTarget.value = "";
     setError("");
@@ -240,16 +241,17 @@ export function ListingEditor({
       const supabase = createSupabaseBrowserClient();
       const uploadedPaths: string[] = [];
       const newPathByKey = new Map<string, string>();
+      const { data: authData, error: authError } = await supabase.auth.getUser();
+      if (authError || !authData.user) {
+        throw new Error("Your sign-in has expired. Sign in again before uploading photos.");
+      }
 
       try {
         for (const photo of photos) {
           if (!photo.file) continue;
 
           const extension = MIME_EXTENSIONS[photo.file.type];
-          const storagePath = `${(await supabase.auth.getUser()).data.user?.id}/${savedListingId}/${crypto.randomUUID()}.${extension}`;
-          if (storagePath.startsWith("undefined/")) {
-            throw new Error("Your sign-in has expired. Sign in again before uploading photos.");
-          }
+          const storagePath = `${authData.user.id}/${savedListingId}/${crypto.randomUUID()}.${extension}`;
 
           const { error: uploadError } = await supabase.storage
             .from("listing-images")
