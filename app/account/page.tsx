@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { AuthForm } from "./auth-form";
+import { getSafeLocalPath } from "@/lib/auth/safe-redirect";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 export const metadata: Metadata = { title: "Your BEFOREYOUGO account" };
@@ -10,6 +11,7 @@ type AccountPageProps = {
     mode?: string;
     verified?: string;
     loggedOut?: string;
+    next?: string;
   }>;
 };
 
@@ -21,6 +23,7 @@ type CountyOption = {
 export default async function AccountPage({ searchParams }: AccountPageProps) {
   const params = await searchParams;
   const initialMode = params.mode === "login" ? "login" : "signup";
+  const nextPath = getSafeLocalPath(params.next, "/account");
   const supabase = await createSupabaseServerClient();
 
   const [
@@ -102,8 +105,13 @@ export default async function AccountPage({ searchParams }: AccountPageProps) {
             browse, buy or sell.
           </p>
 
+          <div className="feature-links">
+            <a className="button button-primary" href="/sell">My listings</a>
+            <a className="button button-secondary" href="/explore">Explore</a>
+          </div>
+
           <form action="/auth/logout" method="post">
-            <button className="button button-primary auth-submit" type="submit">
+            <button className="button button-secondary auth-submit" type="submit">
               Sign out
             </button>
           </form>
@@ -151,6 +159,7 @@ export default async function AccountPage({ searchParams }: AccountPageProps) {
         initialMode={initialMode}
         initialCountyId={45}
         countiesUnavailable={Boolean(countiesError)}
+        nextPath={nextPath}
       />
     </main>
   );
