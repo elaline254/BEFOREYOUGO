@@ -11,9 +11,9 @@ export default function Home() {
   return (
     <main className="min-h-screen">
       <header className="mx-auto flex w-full max-w-6xl items-center justify-between px-6 py-6">
-        <a href="/" className="text-xl font-extrabold tracking-tight text-[#123B35]">
+        <Link href="/" className="text-xl font-extrabold tracking-tight text-[#123B35]">
           BEFORE<span className="text-[#E7A83E]">YOUGO</span>
-        </a>
+        </Link>
         <span className="rounded-full border border-[#d9dfd9] px-4 py-2 text-xs font-semibold text-[#52615b]">
           Starting in Kisii County
         </span>
