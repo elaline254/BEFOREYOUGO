@@ -561,3 +561,21 @@ h1, h2, h3, p { margin-top: 0; }
   .sell-editor-actions .button-primary { grid-column: 1 / -1; }
   .sell-expiry-note { text-align: left; }
 }
+
+
+.seller-loading-list { display: grid; gap: 12px; padding: 10px 0 70px; }
+.seller-loading-card {
+  min-height: 132px;
+  border: 1px solid var(--line);
+  border-radius: 17px;
+  background: linear-gradient(90deg, #edf0eb 25%, #f8faf7 38%, #edf0eb 62%);
+  background-size: 400% 100%;
+  animation: seller-loading-shimmer 1.4s ease infinite;
+}
+@keyframes seller-loading-shimmer {
+  0% { background-position: 100% 50%; }
+  100% { background-position: 0 50%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .seller-loading-card { animation: none; }
+}
