@@ -135,8 +135,13 @@ export default async function ExplorePage({
           name="locality"
           defaultValue={selectedLocality?.id ?? ""}
           aria-label="Filter by town or locality"
+          disabled={localitiesForCounty.length === 0}
         >
-          <option value="">All towns / localities</option>
+          <option value="">
+            {localitiesForCounty.length > 0
+              ? "All towns / localities"
+              : "Localities coming soon"}
+          </option>
           {localitiesForCounty.map((locality) => (
             <option key={locality.id} value={locality.id}>
               {locality.name}
