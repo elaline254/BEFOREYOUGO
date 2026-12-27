@@ -10,12 +10,13 @@ export function SiteHeader() {
         </Link>
         <nav className="nav-links" aria-label="Main navigation">
           <Link href="/explore">Explore</Link>
+          <Link href="/sell">My listings</Link>
           <Link href="/#how-it-works">How it works</Link>
           <Link href="/messages">Messages</Link>
         </nav>
         <div className="nav-actions">
           <Link className="nav-signin" href="/account?mode=login">Sign in</Link>
-          <Link className="button button-primary" href="/sell">Post an item</Link>
+          <Link className="button button-primary" href="/sell/new">Post an item</Link>
         </div>
       </div>
     </header>
