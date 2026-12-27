@@ -6,7 +6,9 @@ BEFOREYOUGO is a Kenya-first, location-aware second-hand marketplace. It helps p
 
 ## Project status
 
-Project foundation is initialized. It includes a minimal Next.js app shell and concise product/technical documentation. The connected Supabase project already has its initial marketplace schema and migrations; see [docs/DATA-MODEL.md](docs/DATA-MODEL.md).
+The foundation, email magic-link authentication, live guest browsing and first seller listing flow are implemented. Sellers can create and edit drafts, upload and reorder private listing photos, preview and publish items, and manage listing status and 14-day reconfirmation. See [docs/BUILD-PLAN.md](docs/BUILD-PLAN.md) for the remaining verification and product work.
+
+The connected Supabase project already has its marketplace schema and security policies. Do not rerun the initial migration against the live project; see [docs/DATA-MODEL.md](docs/DATA-MODEL.md).
 
 ## Run locally
 
@@ -38,6 +40,7 @@ npm run build
 - [Security](docs/SECURITY.md)
 - [Supabase setup](docs/SUPABASE-SETUP.md)
 - [Build plan](docs/BUILD-PLAN.md)
+- [Seller listing flow](docs/SELLER-FLOW.md)
 - [Decisions](docs/DECISIONS.md)
 
 ## Important
