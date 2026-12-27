@@ -7,6 +7,12 @@ export type CountyOption = {
   name: string;
 };
 
+export type LocalityOption = {
+  id: string;
+  county_id: number;
+  name: string;
+};
+
 export type CategoryOption = {
   id: number;
   name: string;
@@ -37,6 +43,7 @@ export type PublicListing = {
 
 export type MarketplaceFilters = {
   counties: CountyOption[];
+  localities: LocalityOption[];
   categories: CategoryOption[];
   unavailable: boolean;
 };
@@ -88,19 +95,27 @@ function firstRelation<T>(relation: RawRelation<T>): T | null {
 export async function getMarketplaceFilters(
   supabase: SupabaseServerClient
 ): Promise<MarketplaceFilters> {
-  const [countiesResult, categoriesResult] = await Promise.all([
-    supabase.from("counties").select("id, name").order("id"),
-    supabase
-      .from("categories")
-      .select("id, name, slug")
-      .eq("is_active", true)
-      .order("sort_order"),
-  ]);
+  const [countiesResult, localitiesResult, categoriesResult] =
+    await Promise.all([
+      supabase.from("counties").select("id, name").order("id"),
+      supabase
+        .from("localities")
+        .select("id, county_id, name")
+        .order("name"),
+      supabase
+        .from("categories")
+        .select("id, name, slug")
+        .eq("is_active", true)
+        .order("sort_order"),
+    ]);
 
   return {
     counties: (countiesResult.data ?? []) as CountyOption[],
+    localities: (localitiesResult.data ?? []) as LocalityOption[],
     categories: (categoriesResult.data ?? []) as CategoryOption[],
-    unavailable: Boolean(countiesResult.error || categoriesResult.error),
+    unavailable: Boolean(
+      countiesResult.error || localitiesResult.error || categoriesResult.error
+    ),
   };
 }
 
@@ -176,6 +191,7 @@ export async function getPublicListings(
   options: {
     query?: string;
     countyId?: number;
+    localityId?: string;
     categoryId?: number;
     page?: number;
     pageSize?: number;
@@ -199,6 +215,9 @@ export async function getPublicListings(
   }
   if (options.countyId !== undefined) {
     query = query.eq("item_county_id", options.countyId);
+  }
+  if (options.localityId !== undefined) {
+    query = query.eq("item_locality_id", options.localityId);
   }
   if (options.categoryId !== undefined) {
     query = query.eq("category_id", options.categoryId);
