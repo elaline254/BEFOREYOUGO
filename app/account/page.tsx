@@ -1,3 +1,4 @@
+import Link from "next/link";
 import type { Metadata } from "next";
 import { AuthForm } from "./auth-form";
 import { getSafeLocalPath } from "@/lib/auth/safe-redirect";
@@ -106,8 +107,8 @@ export default async function AccountPage({ searchParams }: AccountPageProps) {
           </p>
 
           <div className="feature-links">
-            <a className="button button-primary" href="/sell">My listings</a>
-            <a className="button button-secondary" href="/explore">Explore</a>
+            <Link className="button button-primary" href="/sell">My listings</Link>
+            <Link className="button button-secondary" href="/explore">Explore</Link>
           </div>
 
           <form action="/auth/logout" method="post">
