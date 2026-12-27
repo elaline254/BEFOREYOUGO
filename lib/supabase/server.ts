@@ -6,7 +6,9 @@ export async function createSupabaseServerClient() {
   const publishableKey = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
 
   if (!url || !publishableKey) {
-    throw new Error("Supabase is not configured. Add the project URL and publishable key to .env.local.");
+    throw new Error(
+      "Supabase is not configured. Add the project URL and publishable key to .env.local."
+    );
   }
 
   const cookieStore = await cookies();
@@ -16,14 +18,14 @@ export async function createSupabaseServerClient() {
       getAll() {
         return cookieStore.getAll();
       },
-      setAll(cookiesToSet) {
+      setAll(cookiesToSet, _headers) {
         try {
           cookiesToSet.forEach(({ name, value, options }) => {
             cookieStore.set(name, value, options);
           });
         } catch {
-          // Server Components cannot always write cookies. Add the session-refresh
-          // proxy/middleware flow when authentication is implemented.
+          // Server Components cannot always write cookies.
+          // The root proxy refreshes sessions for incoming requests.
         }
       },
     },
