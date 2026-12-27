@@ -45,6 +45,7 @@ export type MarketplaceFilters = {
   localities: LocalityOption[];
   categories: CategoryOption[];
   unavailable: boolean;
+  localitiesUnavailable: boolean;
 };
 
 type RawRelation<T> = T | T[] | null;
@@ -110,9 +111,8 @@ export async function getMarketplaceFilters(
     counties: (countiesResult.data ?? []) as CountyOption[],
     localities: (localitiesResult.data ?? []) as LocalityOption[],
     categories: (categoriesResult.data ?? []) as CategoryOption[],
-    unavailable: Boolean(
-      countiesResult.error || localitiesResult.error || categoriesResult.error
-    ),
+    unavailable: Boolean(countiesResult.error || categoriesResult.error),
+    localitiesUnavailable: Boolean(localitiesResult.error),
   };
 }
 
