@@ -97,7 +97,6 @@ h1, h2, h3, p { margin-top: 0; }
 .page-hero p { max-width: 650px; margin: 0; color: var(--muted); line-height: 1.7; }
 .filters { display: grid; grid-template-columns: 1.4fr 1fr 1fr auto; gap: 10px; margin: 20px 0 24px; padding: 12px; border: 1px solid var(--line); border-radius: 16px; background: var(--paper); }
 .filters input, .filters select { width: 100%; min-width: 0; height: 42px; padding: 0 11px; border: 1px solid var(--line); border-radius: 10px; background: white; color: var(--ink); font-size: 13px; }
-.filters .filter-query { grid-column: 1 / -1; }
 .demo-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; }
 .demo-listing { overflow: hidden; border: 1px solid var(--line); border-radius: 17px; background: var(--paper); }
 .demo-art { display: grid; place-items: center; min-height: 160px; background: linear-gradient(135deg, #e8eee9, #f6ead4); font-size: 48px; }
