@@ -241,17 +241,23 @@ export function ListingEditor({
       const supabase = createSupabaseBrowserClient();
       const uploadedPaths: string[] = [];
       const newPathByKey = new Map<string, string>();
-      const { data: authData, error: authError } = await supabase.auth.getUser();
-      if (authError || !authData.user) {
-        throw new Error("Your sign-in has expired. Sign in again before uploading photos.");
+      const photosToUpload = photos.filter((photo) => photo.file);
+      let uploadUserId: string | null = null;
+
+      if (photosToUpload.length > 0) {
+        const { data: authData, error: authError } = await supabase.auth.getUser();
+        if (authError || !authData.user) {
+          throw new Error("Your sign-in has expired. Sign in again before uploading photos.");
+        }
+        uploadUserId = authData.user.id;
       }
 
       try {
-        for (const photo of photos) {
-          if (!photo.file) continue;
+        for (const photo of photosToUpload) {
+          if (!photo.file || !uploadUserId) continue;
 
           const extension = MIME_EXTENSIONS[photo.file.type];
-          const storagePath = `${authData.user.id}/${savedListingId}/${crypto.randomUUID()}.${extension}`;
+          const storagePath = `${uploadUserId}/${savedListingId}/${crypto.randomUUID()}.${extension}`;
 
           const { error: uploadError } = await supabase.storage
             .from("listing-images")
@@ -331,7 +337,13 @@ export function ListingEditor({
 
   return (
     <div className="sell-editor-layout">
-      <form className="sell-editor-card" onSubmit={(event) => event.preventDefault()}>
+      <form
+        className="sell-editor-card"
+        onSubmit={(event) => {
+          event.preventDefault();
+          void save(false);
+        }}
+      >
         <div className="sell-editor-heading">
           <div>
             <span className="eyebrow">Seller workspace</span>
