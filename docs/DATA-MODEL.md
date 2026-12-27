@@ -35,6 +35,21 @@ The image bucket remains private. The server creates 15-minute signed URLs for i
 
 At the time of the browsing implementation, the live project had six active categories, all 47 counties, no locality records and no published listings. Therefore the correct initial UI is a genuine empty state, not invented sample inventory. County and category filters are database-backed; locality options will appear as locality records are added.
 
+## Seller listing flow
+
+The existing live schema already supports seller listings; this implementation does not add or alter tables, policies, buckets or database functions.
+
+- A seller draft is inserted with the authenticated user's ID, `status = 'draft'`, and null publication/expiry values. The server action validates title (4–100 characters), description (10–3,000 characters), non-negative price, active category, county, optional locality-to-county match and condition. The database constraints and RLS policies remain the final enforcement boundary.
+- The optional locality belongs to the selected item county. The seller's profile county is only a preselected convenience and does not constrain the item location.
+- Draft photos are uploaded with the signed-in browser session to `<auth-user-id>/<listing-id>/<generated-filename>` in the private `listing-images` bucket. The storage policy permits only the draft owner to upload or delete these objects.
+- A listing supports up to six JPEG, PNG or WebP photos, each no larger than 6 MiB. The first photo is the primary image. Photo metadata and sort order are saved to `listing_images`; photo objects are not publicly readable while the listing is a draft.
+- Exact street addresses, approximate-area text and device coordinates are not collected by this form. Public listing location is the item county and optional town only.
+- Publication calls the existing `public.publish_listing(p_listing_id)` function. It verifies ownership and an available stored photo, changes the status to `available`, sets `published_at`, and sets `expires_at` to 14 days after publication.
+- Reconfirmation calls the existing `public.confirm_listing(p_listing_id)` function. Status changes call `public.set_listing_status(p_listing_id, p_status)`. These functions enforce the allowed transitions and ownership checks.
+- Draft edit routes and seller dashboard queries are user-session scoped and protected by the existing row-level policies. The application never uses a service-role key for seller actions.
+
+The user-facing flow is documented in [SELLER-FLOW.md](SELLER-FLOW.md). Local build and real owner/non-owner storage acceptance tests remain required before launch.
+
 ## Not yet represented in the live schema
 
 Messaging/conversations, reports, blocks, notification preferences and admin audit workflows are not present in the verified public table list. Add them only when the corresponding product slice is ready, with migrations and RLS policies.

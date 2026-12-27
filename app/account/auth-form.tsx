@@ -14,6 +14,7 @@ type AuthFormProps = {
   initialMode?: "signup" | "login";
   initialCountyId?: number;
   countiesUnavailable?: boolean;
+  nextPath?: string;
 };
 
 export function AuthForm({
@@ -21,6 +22,7 @@ export function AuthForm({
   initialMode = "signup",
   initialCountyId = 45,
   countiesUnavailable = false,
+  nextPath = "/account",
 }: AuthFormProps) {
   const [mode, setMode] = useState<"signup" | "login">(initialMode);
   const [displayName, setDisplayName] = useState("");
@@ -64,12 +66,13 @@ export function AuthForm({
 
     try {
       const supabase = createSupabaseBrowserClient();
-      const redirectTo = new URL("/auth/callback", window.location.origin).toString();
+      const callbackUrl = new URL("/auth/callback", window.location.origin);
+      callbackUrl.searchParams.set("next", nextPath);
 
       const { error: authError } = await supabase.auth.signInWithOtp({
         email: normalizedEmail,
         options: {
-          emailRedirectTo: redirectTo,
+          emailRedirectTo: callbackUrl.toString(),
           shouldCreateUser: mode === "signup",
           ...(mode === "signup"
             ? {
