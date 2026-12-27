@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import {
   changeSellerListingStatus,
   reconfirmSellerListing,
+  restoreArchivedListing,
 } from "@/app/sell/actions";
 
 type ListingStatus = "available" | "reserved" | "sold" | "archived" | "hidden" | "draft";
@@ -22,7 +23,7 @@ export function SellerListingActions({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
 
-  async function run(action: "available" | "reserved" | "sold" | "archived" | "reconfirm") {
+  async function run(action: "available" | "reserved" | "sold" | "archived" | "reconfirm" | "restore") {
     if (busy) return;
     setBusy(true);
     setError("");
@@ -30,7 +31,9 @@ export function SellerListingActions({
     const result =
       action === "reconfirm"
         ? await reconfirmSellerListing(listingId)
-        : await changeSellerListingStatus(listingId, action);
+        : action === "restore"
+          ? await restoreArchivedListing(listingId)
+          : await changeSellerListingStatus(listingId, action);
 
     if (!result.ok) {
       setError(result.error ?? "That action could not be completed.");
@@ -62,6 +65,15 @@ export function SellerListingActions({
         </>
       ) : status === "sold" ? (
         <button className="seller-text-button" type="button" disabled={busy} onClick={() => run("archived")}>Archive listing</button>
+      ) : status === "archived" ? (
+        <>
+          <button className="button button-primary" type="button" disabled={busy} onClick={() => run("restore")}>
+            {busy ? "Restoring…" : "Restore to drafts"}
+          </button>
+          <p className="seller-expiry-copy">
+            Restore this item to your drafts to edit its details or publish it again.
+          </p>
+        </>
       ) : null}
       {error && <p className="auth-error seller-action-error" role="alert">{error}</p>}
     </div>
